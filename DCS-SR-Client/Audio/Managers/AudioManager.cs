@@ -139,14 +139,16 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
         _volumeSampleProvider = new VolumeSampleProviderWithPeak(_finalMixdown,
             peak => SpeakerMax = (float)VolumeConversionHelper.ConvertFloatToDB(peak));
         _volumeSampleProvider.Volume = SpeakerBoost;
+        // what the pilot hears, also to the HUD Recorder's tape; 40 = the output latency above
+        var heard = new HudTapeHeardTap(_volumeSampleProvider, 40);
 
         if (speakers.AudioClient.MixFormat.Channels == 1)
         {
-            _waveOut.Init(_volumeSampleProvider.ToMono());
+            _waveOut.Init(heard.ToMono());
         }
         else
         {
-            _waveOut.Init(_volumeSampleProvider.ToStereo());
+            _waveOut.Init(heard.ToStereo());
         }
 
         _waveOut.Play();
@@ -395,6 +397,9 @@ public class AudioManager : IHandle<SRClientUpdateMessage>
                             if (segment != null)
                             {
                                 var audioSpan = ApplyPassThroughReceiver(segment, clientAudio.ReceivedRadio).AsSpan();
+                                // own voice as others hear it, to the HUD Recorder's tape, stamped when it was spoken
+                                HudTapeFeed.Instance.Write(HudTapeFeed.Voice, audioSpan, Stopwatch.GetTimestamp() -
+                                    audioSpan.Length * Stopwatch.Frequency / Constants.OUTPUT_SAMPLE_RATE);
                                 if (_micWaveOutBuffer != null && _micWaveOut != null)
                                 {
                                     //now its a processed Mono audio

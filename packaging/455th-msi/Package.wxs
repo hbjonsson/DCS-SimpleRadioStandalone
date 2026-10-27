@@ -53,6 +53,7 @@
               Name="455th SRS"
               Description="455th SRS Client with OpenFreq receiver DSP"
               Advertise="yes"
+              Icon="AppIcon.exe"
               WorkingDirectory="ClientFolder" />
           <Shortcut
               Id="DesktopShortcut"
@@ -60,6 +61,7 @@
               Name="455th SRS"
               Description="455th SRS Client with OpenFreq receiver DSP"
               Advertise="yes"
+              Icon="AppIcon.exe"
               WorkingDirectory="ClientFolder" />
         </File>
         <RemoveFolder Id="RemoveProgramMenuDirectory" Directory="ProgramMenuDirectory" On="uninstall" />

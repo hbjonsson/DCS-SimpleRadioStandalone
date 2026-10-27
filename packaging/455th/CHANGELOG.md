@@ -1,5 +1,13 @@
 # 455th vAEW SRS Changelog
 
+## 2.4.1.0+8
+
+### Enhancements
+- **HUD tape audio.** The client feeds what you hear (every radio, tones and clicks, at your volume) and your own transmitted voice, with the same radio sound others hear, into the 455th HUD Recorder's gun camera clips. It is local shared memory only (`Local\HUD_GUNCAM_AUDIO_v1`), nothing is sent anywhere, and it adds no audio latency. Nothing to set up; HUD Recorder's `audio = false` turns it off on that side.
+
+### Fixes
+- **Desktop and Start Menu shortcuts show the 455th SRS icon** instead of a blank one.
+
 ## 2.4.1.0+7
 
 ### Enhancements
