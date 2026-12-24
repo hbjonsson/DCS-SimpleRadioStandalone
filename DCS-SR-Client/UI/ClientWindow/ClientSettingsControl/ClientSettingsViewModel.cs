@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -36,18 +36,6 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
 
     public ClientSettingsViewModel()
     {
-        SetSRSPathCommand = new DelegateCommand(() =>
-        {
-            DirectoryInfo di = new DirectoryInfo(Directory.GetCurrentDirectory());
-            Registry.SetValue(ForkBranding.RegistryKey, "SRPathStandalone",
-                di.Parent);
-
-            MessageBox.Show(Application.Current.MainWindow,
-                Resources.MsgBoxSetSRSPathText + di.Parent,
-                Resources.MsgBoxSetSRSPath,
-                MessageBoxButton.OK,
-                MessageBoxImage.Information);
-        });
         ResetOverlayCommand = new DelegateCommand(() =>
         {
             EventBus.Instance.PublishOnUIThreadAsync(new CloseRadioOverlayMessage());
@@ -227,8 +215,6 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
         EventBus.Instance.SubscribeOnUIThread(this);
     }
 
-    public ICommand SetSRSPathCommand { get; set; }
-
     public ICommand ResetOverlayCommand { get; set; }
 
     public ICommand CreateProfileCommand { get; set; }
@@ -342,7 +328,18 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
             NotifyPropertyChanged();
         }
     }
-    
+
+    public bool DarkModeEnabled
+    {
+        get => _globalSettings.GetClientSettingBool(GlobalSettingsKeys.DarkMode);
+        set
+        {
+            _globalSettings.SetClientSetting(GlobalSettingsKeys.DarkMode, value);
+            ThemeHelper.ApplyTheme(value);
+            NotifyPropertyChanged();
+        }
+    }
+
     public List<string> ServerPresetConfigurations => ProfileSettingsStore.ServerPresetSettings;
 
     public string SelectedServerPresetConfiguration
@@ -1157,13 +1154,14 @@ public class ClientSettingsViewModel : PropertyChangedBaseClass, IHandle<NewUnit
         NotifyPropertyChanged(nameof(AutoSelectInputProfile));
         NotifyPropertyChanged(nameof(CheckForUpdates));
         NotifyPropertyChanged(nameof(CheckForBetaUpdates));
-        //SetSRSPathCommand
         NotifyPropertyChanged(nameof(RequireAdminToggle));
         NotifyPropertyChanged(nameof(VAICOMTXInhibitEnabled));
         NotifyPropertyChanged(nameof(ExpandInputDevices));
         NotifyPropertyChanged(nameof(AllowXInputController));
         NotifyPropertyChanged(nameof(PlayConnectionSounds));
         //TODO handle Profile list??
+
+        NotifyPropertyChanged(nameof(DarkModeEnabled));
 
         NotifyPropertyChanged(nameof(RadioSwitchIsPTT));
         NotifyPropertyChanged(nameof(AutoSelectChannel));

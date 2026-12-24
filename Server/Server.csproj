@@ -4,8 +4,6 @@
         <OutputType>WinExe</OutputType>
         <RootNamespace>Ciribob.DCS.SimpleRadio.Standalone.Server</RootNamespace>
         <AssemblyName>SRS-Server</AssemblyName>
-        <ApplicationRevision>0</ApplicationRevision>
-        <ApplicationVersion>1.0.0.%2a</ApplicationVersion>
         <UseApplicationTrust>false</UseApplicationTrust>
         <BootstrapperEnabled>true</BootstrapperEnabled>
         <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
@@ -18,9 +16,8 @@
         <Nullable>disable</Nullable>
         <IsPackable>false</IsPackable>
         <Company>Ciribob - GitHub.com/Ciribob</Company>
-        <AssemblyVersion>2.4.1.0</AssemblyVersion>
-        <FileVersion>2.4.1.0</FileVersion>
         <Product>DCS-SimpleRadio Standalone</Product>
+        <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     </PropertyGroup>
     <PropertyGroup>
         <ApplicationIcon>server-10.ico</ApplicationIcon>
@@ -74,13 +71,13 @@
         <PackageReference Include="Caliburn.Micro" Version="5.0.258" />
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.9" />
-        <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.9" />
-        <PackageReference Include="Microsoft.Extensions.Primitives" Version="10.0.9" />
-        <PackageReference Include="Microsoft.Windows.Compatibility" Version="10.0.9" />
-        <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.142" />
+        <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.12" />
+        <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.12" />
+        <PackageReference Include="Microsoft.Extensions.Primitives" Version="10.0.12" />
+        <PackageReference Include="Microsoft.Windows.Compatibility" Version="10.0.12" />
+        <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.161" />
         <PackageReference Include="PropertyChanged.Fody" Version="4.1.0" />
-        <PackageReference Include="Sentry" Version="6.6.0" />
+        <PackageReference Include="Sentry" Version="6.12.0" />
         <PackageReference Include="Sentry.PlatformAbstractions" Version="1.1.1" />
         <PackageReference Include="Sentry.Protocol" Version="2.1.8" />
         <PackageReference Include="SharpConfig" Version="4.1.0" />

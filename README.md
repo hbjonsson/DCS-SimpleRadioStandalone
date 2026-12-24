@@ -14,7 +14,7 @@ Prefer the MSI for in-place upgrades into `Program Files\455th-SRS\Client`. A ZI
 
 ## What’s different in this fork
 
-Based on upstream SRS **2.4.1.0**, with fork iterations published as `2.4.1.0+N`. Full cockpit / FC3 integration from SRS is retained.
+Based on upstream SRS **2.5.0.0**, with fork iterations published as `2.5.0.0+N`. Full cockpit / FC3 integration from SRS is retained.
 
 ### Radio audio: a receiver simulation, not an EQ
 

@@ -4,7 +4,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $repoRoot = $PSScriptRoot
-$productVersion = "2.4.1.0"
+$productVersion = "2.5.0.0"
 $buildOutput = Join-Path $repoRoot "install-build"
 $packageRoot = Join-Path $repoRoot "install-build\455th-SRS-Package"
 $clientOutput = Join-Path $packageRoot "Client"

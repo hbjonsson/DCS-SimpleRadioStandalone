@@ -11,9 +11,10 @@
         <ImportWindowsDesktopTargets>false</ImportWindowsDesktopTargets>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <Company>Ciribob - GitHub.com/Ciribob</Company>
-        <AssemblyVersion>2.4.1.0</AssemblyVersion>
-        <FileVersion>2.4.1.0</FileVersion>
-        <InformationalVersion>2.4.1.0+8</InformationalVersion>
+        <AssemblyVersion>2.5.0.0</AssemblyVersion>
+        <FileVersion>2.5.0.0</FileVersion>
+        <InformationalVersion>2.5.0.0+9</InformationalVersion>
+        <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'">
         <OutputPath>bin\x64\Debug\</OutputPath>
@@ -40,12 +41,12 @@
           <PrivateAssets>all</PrivateAssets>
           <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
-        <PackageReference Include="NAudio.Core" Version="2.3.0" />
-        <PackageReference Include="NLog" Version="6.1.3" />
+        <PackageReference Include="NAudio.Core" Version="2.4.0" />
+        <PackageReference Include="NLog" Version="6.2.1" />
         <PackageReference Include="Octokit" Version="14.0.0" />
         <PackageReference Include="OggVorbisEncoder" Version="1.2.2" />
         <PackageReference Include="sharpconfig" Version="4.1.0" />
-        <PackageReference Include="SharpOpenNat" Version="4.0.17" />
+        <PackageReference Include="SharpOpenNat" Version="4.0.19" />
     </ItemGroup>
     <ItemGroup>
         <!-- BASS-free OpenFreq receiver DSP, vendored from OpenFreq and owned by this fork. -->

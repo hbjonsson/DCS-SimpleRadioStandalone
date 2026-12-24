@@ -1,111 +1,68 @@
 name: Build
 
-on:
-  push:
-  pull_request:
-  workflow_dispatch:
+on: [push, pull_request, workflow_dispatch]
 
 jobs:
-  build:
-    name: Build
-    runs-on: windows-2025-vs2026
+  tests:
+    name: Tests
+    runs-on: windows-2025
     steps:
-    - name: Checkout
-      uses: actions/checkout@v6
-
-    - name: Add msbuild to PATH
-      uses: microsoft/setup-msbuild@v2
-
-    - name: Setup NuGet
-      uses: nuget/setup-nuget@v2
-
-    - name: Restore NuGet packages
-      run: nuget restore
-
-    - name: Build
-      run: msbuild /p:Configuration=Release /p:Platform=x64 /p:SourceLinkCreate=false
-
-    - name: Setup VSTest
-      uses: Malcolmnixon/Setup-VSTest@v3
-
-    - name: VSTest DCS-SR-CommonTests
-      run: VSTest.Console DCS-SR-CommonTests\bin\Release\net10.0-windows10.0.22621.0\DCS-SR-CommonTests.dll
-    env:
-      ACTIONS_ALLOW_UNSECURE_COMMANDS: true
+    - uses: actions/checkout@v6
+    - uses: actions/setup-dotnet@v6
+      with:
+        global-json-file: global.json
+        cache: true
+        cache-dependency-path: "**/packages.lock.json"
+    - run: dotnet restore --locked-mode
+    - run: dotnet test --configuration Release --runtime win-x64 --no-restore
   publish:
     name: publish
-    runs-on: windows-2025-vs2026
+    runs-on: windows-2025
+    outputs:
+      srs-install-zip: ${{ steps.upload.outputs.artifact-id }}
+      artifact-slug: ${{ steps.artifact-slug.outputs.slug }}
     steps:
-    - name: Checkout
-      uses: actions/checkout@v6
-    - uses: actions/setup-dotnet@v5
+    - uses: actions/checkout@v6
+    - uses: actions/setup-dotnet@v6
       with:
-        dotnet-version: '10.0.x'
-    - name: Add msbuild to PATH
-      uses: microsoft/setup-msbuild@v2
-    - name: Setup NuGet
-      uses: nuget/setup-nuget@v2
-    - name: Restore NuGet packages
-      run: nuget restore
+        global-json-file: global.json
+        cache: true
+        cache-dependency-path: "**/packages.lock.json"
     - name: Publish
-      run: ./publish.ps1 -NoSign -Zip
-    - name: Upload
-      uses: actions/upload-artifact@v4
+      run: ./publish.ps1 -NoSign
+    - name: Artifact basename
+      id: artifact-slug
+      run: |
+        $stripped="${{ case(github.event_name == 'pull_request', github.head_ref, github.ref_name) }}".Replace('/', '-')
+        echo "slug=$stripped" >> "$env:GITHUB_OUTPUT"
+    - name: upload
+      id: upload
+      uses: actions/upload-artifact@v7
       with:
-        name: DCS-SimpleRadioStandalone-CI
-        path: install-build/DCS-SimpleRadioStandalone-*.zip
-        compression-level: 0 # Zipping a zip...
+        name: DCS-SimpleRadioStandalone-${{ steps.artifact-slug.outputs.slug }}-unsigned
+        path: install-build
+        retention-days: 1
   sign:
-    name: Sign
-    if: github.event_name == 'workflow_dispatch'
+    if: ${{ github.event_name != 'pull_request' && github.repository == 'ciribob/DCS-SimpleRadioStandalone' }}
+    permissions:
+      actions: read
+      contents: read
     needs: publish
-    runs-on: ubuntu-latest
-    environment: signing
-    steps:
-    - name: Download
-      uses: actions/download-artifact@v4
-      with:
-        name: DCS-SimpleRadioStandalone-CI
-        path: signed
-    - name: Download ssign
-      run: |
-        curl -sSL -o ssign.tar.gz https://github.com/Le-Syl21/ssign/releases/download/v0.1.5/ssign-linux-x86_64.tar.gz
-        tar -xzf ssign.tar.gz
-        chmod +x ssign
-    - name: Extract
-      run: unzip -q signed/*.zip -d install-build
-    - name: Sign binaries
-      run: |
-        cd install-build
-        find . -type f \( -name '*.exe' -o -name 'srs.dll' \) ! -name 'VC_redist*' -print0 \
-          | xargs -0 -r "$GITHUB_WORKSPACE/ssign" --verbose
-      env:
-        CERTUM_EMAIL: ${{ secrets.CERTUM_EMAIL }}
-        CERTUM_OTP: ${{ secrets.CERTUM_OTP }}
-    - name: Verify signatures
-      run: |
-        sudo apt-get update -qq && sudo apt-get install -y -qq osslsigncode
-        cd install-build
-        FAILED=0
-        while IFS= read -r -d '' f; do
-          out=$(osslsigncode verify "$f" 2>&1)
-          echo "== $f"
-          echo "$out"
-          echo "$out" | grep -q "MISMATCH" && { echo "::error::$f digest mismatch"; FAILED=1; }
-          echo "$out" | grep -q "Timestamp is not available" && { echo "::error::$f no RFC3161 timestamp"; FAILED=1; }
-          echo "$out" | grep -q "Signature verification: ok" || { echo "::error::$f verification failed"; FAILED=1; }
-        done < <(find . -type f \( -name '*.exe' -o -name 'srs.dll' \) ! -name 'VC_redist*' -print0)
-        exit $FAILED
-    - name: Re-zip
-      run: |
-        ORIG_ZIP=$(ls signed/*.zip | head -n1)
-        SIGNED_NAME="$(basename "$ORIG_ZIP" .zip)-signed.zip"
-        (cd install-build && zip -rq "../signed/$SIGNED_NAME" .)
-        ls -la signed/
-    - name: Upload signed
-      uses: actions/upload-artifact@v4
-      with:
-        name: DCS-SimpleRadioStandalone-Signed
-        path: signed/DCS-SimpleRadioStandalone-*-signed.zip
-
-
+    name: Sign (Test)
+    uses: $/.github/workflows/signing.yml
+    with:
+      policy: test
+      artifact-id: ${{ fromJSON(needs.publish.outputs.srs-install-zip) }}
+      artifact-slug: ${{ needs.publish.outputs.artifact-slug }}-signed
+    secrets:
+      organization-id: ${{ secrets.SIGNPATH_ORGANIZATION_ID }}
+      api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+  scan:
+    if: ${{ github.event_name != 'pull_request' && github.repository == 'ciribob/DCS-SimpleRadioStandalone' }}
+    needs: sign
+    name: virustotal-scan
+    uses: $/.github/workflows/virustotal-scan.yml
+    with:
+      srs-zip-id: ${{ fromJSON(needs.sign.outputs.install-zip-id) }}
+    secrets:
+      vtcli-apikey: ${{ secrets.VIRUSTOTAL_API_KEY }}

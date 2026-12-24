@@ -1,5 +1,22 @@
 # 455th vAEW SRS Changelog
 
+## 2.5.0.0+9
+
+### Enhancements
+- **Based on SRS 2.5.0.0.** Everything in the official 2.5.0.0 client is included: Aerges F-104G and La-7 support, MiG-29A Fulcrum radios, the JF-17 radio disconnect fix, SRS following you when you switch seats in a multi-crew aircraft, and a WebSocket command listener for web tools (port 9041, off until you list allowed origins in `global.cfg`).
+- **Dark mode.** Settings → "Dark Mode".
+- **Warning when the official SRS client is also running.** Both clients use the same DCS ports, so radios do not work properly while both are open. The client now tells you and offers to close the official one. It checks for the whole session, because DCS's "Auto Launch SRS" starts the official client when you join a server.
+
+### Fixes
+- **Connection status icons are visible in dark mode.**
+
+### Removed
+- **"Set SRS Path for DCS" button.** DCS only reads the official client's path, so the button did nothing for this client.
+
+### Install notes
+- **Update official SRS to 2.5.0.0 as well** (run its SRS-AutoUpdater). That is what installs the new DCS scripts, which no longer use `Export.lua`. This client works with the old and the new scripts and with 2.4.1.0 and 2.5.0.0 servers.
+- After updating official SRS, the in-game overlay hotkey is set in DCS under Options > Controls > DCS-SRS (default still Ctrl+Shift+Esc), and check that Options > Special > DCS-SRS > "Auto Launch SRS" is still off.
+
 ## 2.4.1.0+8
 
 ### Enhancements

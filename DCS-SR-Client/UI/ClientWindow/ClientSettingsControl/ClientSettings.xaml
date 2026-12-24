@@ -1,4 +1,4 @@
-﻿<UserControl x:Class="Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.ClientSettingsControl.ClientSettings"
+<UserControl x:Class="Ciribob.DCS.SimpleRadio.Standalone.Client.UI.ClientWindow.ClientSettingsControl.ClientSettings"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -89,6 +89,7 @@
                                 <RowDefinition />
                                 <RowDefinition />
                                 <RowDefinition />
+                                <RowDefinition />
 
                             </Grid.RowDefinitions>
                             <Label Grid.Row="0"
@@ -159,6 +160,17 @@
                                 Grid.Row="5"
                                 Grid.Column="1"
                                 ToggleValue="{Binding ShowTransmitterName, Mode=TwoWay}" />
+
+                            <Label Grid.Row="6"
+                                   Grid.Column="0"
+                                   HorizontalContentAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   Content="{x:Static p:Resources.DarkMode}" />
+
+                            <clientSettingsControl:SettingsToggleControl
+                                Grid.Row="6"
+                                Grid.Column="1"
+                                ToggleValue="{Binding DarkModeEnabled, Mode=TwoWay}" />
 
                         </Grid>
                     </GroupBox>
@@ -611,17 +623,6 @@
                                 Grid.Column="1"
                                 ToggleValue="{Binding CheckForBetaUpdates, Mode=TwoWay}" />
 
-
-                            <Label Grid.Row="3"
-                                   Grid.Column="0"
-                                   HorizontalContentAlignment="Center"
-                                   VerticalContentAlignment="Center"
-                                   Content="{x:Static p:Resources.SetSRSPath}" />
-
-                            <Button Grid.Row="3"
-                                    Grid.Column="1"
-                                    Command="{Binding SetSRSPathCommand}"
-                                    Content="{x:Static p:Resources.SetSRSPathBtn}" />
 
                             <Label Grid.Row="4"
                                    Grid.Column="0"

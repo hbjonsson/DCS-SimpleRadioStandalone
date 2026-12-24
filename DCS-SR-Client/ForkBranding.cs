@@ -15,10 +15,10 @@ public static class ForkBranding
     public const string RegistryKey = @"HKEY_CURRENT_USER\SOFTWARE\455th-DCS-SR-Standalone";
 
     /// <summary>Upstream SRS base version (Assembly/File/MSI ProductVersion).</summary>
-    public const string BaseVersion = "2.4.1.0";
+    public const string BaseVersion = "2.5.0.0";
 
     /// <summary>Fork packaging iteration for SemVer build metadata (+N).</summary>
-    public const int ForkBuild = 8;
+    public const int ForkBuild = 9;
 
     /// <summary>User-facing version, e.g. 2.4.1.0+2.</summary>
     public static string DisplayVersion => $"{BaseVersion}+{ForkBuild}";

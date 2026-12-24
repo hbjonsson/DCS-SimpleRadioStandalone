@@ -80,7 +80,7 @@ public partial class MainWindow : MetroWindow
         // Official SRS updates would overwrite the OpenFreq DSP fork, so the client updates from the fork's
         // own releases instead.
         Loaded += async (_, _) => await ForkUpdateManager.CheckAsync(userRequested: false);
-
+        Loaded += (_, _) => OfficialClientGuard.Start();
 
         //TODO move this
         UpdatePresetsFolderLabel();
